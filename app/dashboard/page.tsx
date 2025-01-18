@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
+import { PasswordInput } from '../../components/PasswordInput'
 
 interface DnsRecord {
   id: string
@@ -14,25 +15,32 @@ export default function Dashboard() {
   const [records, setRecords] = useState<DnsRecord[]>([])
   const [newDns, setNewDns] = useState('')
   const [newValue, setNewValue] = useState('')
-  const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
+  const [isAuthenticated, setIsAuthenticated] = useState(false)
   const router = useRouter()
 
   useEffect(() => {
-    const storedPassword = sessionStorage.getItem('password')
-    if (storedPassword) {
-      setPassword(storedPassword)
-      fetchRecords(storedPassword)
-    }
+    checkAuthentication()
   }, [])
 
-  const fetchRecords = async (pass: string) => {
+  const checkAuthentication = async () => {
     try {
-      const response = await fetch('/api/dns', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ password: pass }),
-      })
+      const response = await fetch('/api/check-auth')
+      if (response.ok) {
+        setIsAuthenticated(true)
+        fetchRecords()
+      } else {
+        router.push('/')
+      }
+    } catch (error) {
+      console.error('Authentication check failed:', error)
+      router.push('/')
+    }
+  }
+
+  const fetchRecords = async () => {
+    try {
+      const response = await fetch('/api/dns')
       if (response.ok) {
         const data = await response.json()
         setRecords(data)
@@ -52,12 +60,12 @@ export default function Dashboard() {
       const response = await fetch('/api/dns/add', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ dns: newDns, value: newValue, password }),
+        body: JSON.stringify({ dns: newDns, value: newValue }),
       })
       if (response.ok) {
         setNewDns('')
         setNewValue('')
-        fetchRecords(password)
+        fetchRecords()
       } else {
         const errorData = await response.json()
         throw new Error(errorData.error || 'Failed to add DNS record')
@@ -74,10 +82,10 @@ export default function Dashboard() {
       const response = await fetch('/api/dns/update', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id, value: newValue, password }),
+        body: JSON.stringify({ id, value: newValue }),
       })
       if (response.ok) {
-        fetchRecords(password)
+        fetchRecords()
       } else {
         const errorData = await response.json()
         throw new Error(errorData.error || 'Failed to update DNS record')
@@ -94,10 +102,10 @@ export default function Dashboard() {
       const response = await fetch('/api/dns/delete', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id, password }),
+        body: JSON.stringify({ id }),
       })
       if (response.ok) {
-        fetchRecords(password)
+        fetchRecords()
       } else {
         throw new Error('Failed to delete DNS record')
       }
@@ -107,22 +115,8 @@ export default function Dashboard() {
     }
   }
 
-  if (!password) {
-    return (
-      <div>
-        <input
-          type="password"
-          placeholder="Enter your password"
-          onChange={(e) => {
-            const pass = e.target.value
-            setPassword(pass)
-            sessionStorage.setItem('password', pass)
-            fetchRecords(pass)
-          }}
-          className="w-full p-2 border rounded"
-        />
-      </div>
-    )
+  if (!isAuthenticated) {
+    return <div>Checking authentication...</div>
   }
 
   return (

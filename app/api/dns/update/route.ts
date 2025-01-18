@@ -21,6 +21,7 @@ export async function POST(req: Request) {
 
     // Call anondns.net API to update the DNS
     const response = await fetch(`https://anondns.net/api/set/${decryptedDns}.anondns.net/${decryptedToken}/a/${value}`)
+    console.log(`https://anondns.net/api/set/${decryptedDns}.anondns.net/${decryptedToken}/a/${value}`)
     
     if (!response.ok) {
       return NextResponse.json({ error: 'Failed to update DNS with anondns.net' }, { status: 500 })

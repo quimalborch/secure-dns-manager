@@ -2,39 +2,41 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { PasswordInput } from '../components/PasswordInput'
 
-export default function Login() {
-  const [password, setPassword] = useState('')
+export default function Home() {
+  const [error, setError] = useState<string | null>(null)
   const router = useRouter()
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    const response = await fetch('/api/login', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ password }),
-    })
-    if (response.ok) {
-      router.push('/dashboard')
-    } else {
-      alert('Login failed')
+  const handleLogin = async (password: string) => {
+    try {
+      const response = await fetch('/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password }),
+      })
+      if (response.ok) {
+        router.push('/dashboard')
+      } else {
+        setError('Login failed. Please try again.')
+      }
+    } catch (error) {
+      console.error('Login error:', error)
+      setError('An error occurred. Please try again.')
     }
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
-      <input
-        type="password"
-        value={password}
-        onChange={(e) => setPassword(e.target.value)}
-        placeholder="Password"
-        required
-        className="w-full p-2 border rounded"
-      />
-      <button type="submit" className="w-full p-2 bg-blue-500 text-white rounded">
-        Login
-      </button>
-    </form>
+    <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-md w-full space-y-8">
+        <div>
+          <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900">
+            Enter your password
+          </h2>
+        </div>
+        {error && <p className="text-red-500 text-center">{error}</p>}
+        <PasswordInput onSubmit={handleLogin} />
+      </div>
+    </div>
   )
 }
-
