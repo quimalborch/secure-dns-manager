@@ -1,0 +1,30 @@
+datasource db {
+  provider  = "postgresql"
+  url       = env("POSTGRES_PRISMA_URL")
+  directUrl = env("POSTGRES_URL_NON_POOLING")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// Existing tables (DO NOT MODIFY)
+model Api {
+  id        Int      @id @default(autoincrement())
+  // Add other fields as they exist in your production database
+}
+
+model links {
+  id        Int      @id @default(autoincrement())
+  // Add other fields as they exist in your production database
+}
+
+// Updated DNS record model
+model DnsRecord {
+  id        String @id @default(cuid())
+  userId    String
+  dns       String
+  value     String
+  token     String
+}
+
