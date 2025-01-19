@@ -11,21 +11,21 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
-  const hashedPassword = authCookie.value
+  const userId = authCookie.value
 
   const { id, value } = await req.json()
 
   try {
     const existingRecord = await prisma.dnsRecord.findUnique({
-      where: { id, userId: hashedPassword }
+      where: { id, userId: userId }
     })
 
     if (!existingRecord) {
       return NextResponse.json({ error: 'DNS record not found' }, { status: 404 })
     }
 
-    const decryptedDns = decrypt(existingRecord.dns, hashedPassword)
-    const decryptedToken = decrypt(existingRecord.token, hashedPassword)
+    const decryptedDns = decrypt(existingRecord.dns, userId)
+    const decryptedToken = decrypt(existingRecord.token, userId)
 
     // Call anondns.net API to update the DNS
     const response = await fetch(`https://anondns.net/api/set/${decryptedDns}.anondns.net/${decryptedToken}/a/${value}`)
@@ -40,11 +40,11 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'anondns.net API returned an error' }, { status: 500 })
     }
 
-    const encryptedValue = encrypt(value, hashedPassword)
+    const encryptedValue = encrypt(value, userId)
 
     // Update the local record
     await prisma.dnsRecord.update({
-      where: { id, userId: hashedPassword },
+      where: { id, userId: userId },
       data: { value: encryptedValue }
     })
 

@@ -24,9 +24,19 @@ export function encrypt(text: string, password: string): string {
 
 export function decrypt(text: string, password: string): string {
   const parts = text.split(':');
-  const salt = Buffer.from(parts.shift()!, 'hex');
-  const iv = Buffer.from(parts.shift()!, 'hex');
-  const encryptedText = Buffer.from(parts.join(':'), 'hex');
+  if (parts.length !== 3) {
+    console.error('Invalid encrypted text format:', text);
+    throw new Error('Invalid encrypted text format');
+  }
+  const salt = Buffer.from(parts[0], 'hex');
+  const iv = Buffer.from(parts[1], 'hex');
+  const encryptedText = Buffer.from(parts[2], 'hex');
+  
+  if (iv.length !== ivLength) {
+    console.error('Invalid IV length:', iv.length);
+    throw new Error('Invalid IV length');
+  }
+
   const key = deriveKey(password, salt);
   const decipher = crypto.createDecipheriv(algorithm, key, iv);
   let decrypted = decipher.update(encryptedText);

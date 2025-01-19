@@ -11,7 +11,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
-  const hashedPassword = authCookie.value
+  const userId = authCookie.value
 
   const { dns, value } = await req.json()
 
@@ -28,14 +28,14 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'anondns.net API returned an error' }, { status: 500 })
   }
 
-  const encryptedDns = encrypt(dns, hashedPassword)
-  const encryptedValue = encrypt(value, hashedPassword)
-  const encryptedToken = encrypt(anonDnsData.token, hashedPassword)
+  const encryptedDns = encrypt(dns, userId)
+  const encryptedValue = encrypt(value, userId)
+  const encryptedToken = encrypt(anonDnsData.token, userId)
 
   try {
     await prisma.dnsRecord.create({
       data: {
-        userId: hashedPassword,
+        userId: userId,
         dns: encryptedDns,
         value: encryptedValue,
         token: encryptedToken

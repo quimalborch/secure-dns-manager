@@ -10,13 +10,13 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
-  const hashedPassword = authCookie.value
+  const userId = authCookie.value
 
   const { id } = await req.json()
 
   try {
     await prisma.dnsRecord.delete({
-      where: { id, userId: hashedPassword }
+      where: { id, userId: userId }
     })
 
     return NextResponse.json({ success: true })
