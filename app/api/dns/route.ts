@@ -8,17 +8,15 @@ export async function GET(req: Request) {
   const authCookie = cookieStore.get('auth')
 
   if (!authCookie) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    return NextResponse.json({ error: 'Unauthorized', redirect: '/' }, { status: 401 })
   }
 
-  const userId = authCookie.value // This is the hashed password, which we use as userId
+  const userId = authCookie.value
 
   try {
     const records = await prisma.dnsRecord.findMany({
       where: { userId: userId }
     })
-
-    console.log(`Found ${records.length} records for user ${userId}`);
 
     const decryptedRecords = records.map(record => {
       try {
@@ -29,7 +27,7 @@ export async function GET(req: Request) {
           token: decrypt(record.token, userId)
         }
       } catch (error) {
-        console.error(`Failed to decrypt record ${record.id}:`, error);
+        console.error(`Failed to decrypt record ${record.id}:`, error)
         return {
           id: record.id,
           dns: 'Decryption failed',

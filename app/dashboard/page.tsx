@@ -2,7 +2,6 @@
 
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
-import { PasswordInput } from '../../components/PasswordInput'
 
 interface DnsRecord {
   id: string
@@ -16,40 +15,33 @@ export default function Dashboard() {
   const [newDns, setNewDns] = useState('')
   const [newValue, setNewValue] = useState('')
   const [error, setError] = useState<string | null>(null)
-  const [isAuthenticated, setIsAuthenticated] = useState(false)
+  const [isLoading, setIsLoading] = useState(true)
   const router = useRouter()
 
   useEffect(() => {
-    checkAuthentication()
+    fetchRecords()
   }, [])
 
-  const checkAuthentication = async () => {
-    try {
-      const response = await fetch('/api/check-auth')
-      if (response.ok) {
-        setIsAuthenticated(true)
-        fetchRecords()
-      } else {
-        router.push('/')
-      }
-    } catch (error) {
-      console.error('Authentication check failed:', error)
-      router.push('/')
-    }
-  }
-
   const fetchRecords = async () => {
+    setIsLoading(true)
     try {
       const response = await fetch('/api/dns')
       if (response.ok) {
         const data = await response.json()
         setRecords(data)
+        setIsLoading(false)
       } else {
-        throw new Error('Failed to fetch records')
+        const errorData = await response.json()
+        if (errorData.redirect) {
+          router.push(errorData.redirect)
+        } else {
+          throw new Error('Failed to fetch records')
+        }
       }
     } catch (error) {
       console.error('Error fetching records:', error)
       setError('Failed to fetch DNS records. Please try again.')
+      setIsLoading(false)
     }
   }
 
@@ -68,7 +60,11 @@ export default function Dashboard() {
         fetchRecords()
       } else {
         const errorData = await response.json()
-        throw new Error(errorData.error || 'Failed to add DNS record')
+        if (errorData.redirect) {
+          router.push(errorData.redirect)
+        } else {
+          throw new Error(errorData.error || 'Failed to add DNS record')
+        }
       }
     } catch (error) {
       console.error('Error adding record:', error)
@@ -88,7 +84,11 @@ export default function Dashboard() {
         fetchRecords()
       } else {
         const errorData = await response.json()
-        throw new Error(errorData.error || 'Failed to update DNS record')
+        if (errorData.redirect) {
+          router.push(errorData.redirect)
+        } else {
+          throw new Error(errorData.error || 'Failed to update DNS record')
+        }
       }
     } catch (error) {
       console.error('Error updating record:', error)
@@ -107,7 +107,12 @@ export default function Dashboard() {
       if (response.ok) {
         fetchRecords()
       } else {
-        throw new Error('Failed to delete DNS record')
+        const errorData = await response.json()
+        if (errorData.redirect) {
+          router.push(errorData.redirect)
+        } else {
+          throw new Error('Failed to delete DNS record')
+        }
       }
     } catch (error) {
       console.error('Error deleting record:', error)
@@ -115,8 +120,8 @@ export default function Dashboard() {
     }
   }
 
-  if (!isAuthenticated) {
-    return <div>Checking authentication...</div>
+  if (isLoading) {
+    return <div>Loading...</div>
   }
 
   return (
