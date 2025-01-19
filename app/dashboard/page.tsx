@@ -1,7 +1,7 @@
-'use client'
+"use client"
 
-import { useState, useEffect } from 'react'
-import { useRouter } from 'next/navigation'
+import { useState, useEffect } from "react"
+import { useRouter } from "next/navigation"
 
 interface DnsRecord {
   id: string
@@ -12,111 +12,108 @@ interface DnsRecord {
 
 export default function Dashboard() {
   const [records, setRecords] = useState<DnsRecord[]>([])
-  const [newDns, setNewDns] = useState('')
-  const [newValue, setNewValue] = useState('')
-  const [error, setError] = useState<string | null>(null)
+  const [newDns, setNewDns] = useState("")
+  const [newValue, setNewValue] = useState("")
   const [isLoading, setIsLoading] = useState(true)
   const router = useRouter()
 
+  const checkAuth = async () => {
+    const response = await fetch("/api/check-auth")
+    if (!response.ok) {
+      router.push("/")
+      return false
+    }
+    return true
+  }
+
   useEffect(() => {
-    fetchRecords()
+    const initializeDashboard = async () => {
+      if (await checkAuth()) {
+        fetchRecords()
+      }
+    }
+    initializeDashboard()
   }, [])
+
+  const handleUnauthorized = () => {
+    router.push("/")
+  }
 
   const fetchRecords = async () => {
     setIsLoading(true)
-    try {
-      const response = await fetch('/api/dns')
-      if (response.ok) {
-        const data = await response.json()
-        setRecords(data)
-        setIsLoading(false)
-      } else {
-        const errorData = await response.json()
-        if (errorData.redirect) {
-          router.push(errorData.redirect)
+    if (await checkAuth()) {
+      try {
+        const response = await fetch("/api/dns")
+        if (response.ok) {
+          const data = await response.json()
+          setRecords(data)
         } else {
-          throw new Error('Failed to fetch records')
+          throw new Error("Failed to fetch records")
         }
+      } catch (error) {
+        console.error("Error fetching records:", error)
       }
-    } catch (error) {
-      console.error('Error fetching records:', error)
-      setError('Failed to fetch DNS records. Please try again.')
-      setIsLoading(false)
     }
+    setIsLoading(false)
   }
 
   const handleAddRecord = async (e: React.FormEvent) => {
     e.preventDefault()
-    setError(null)
-    try {
-      const response = await fetch('/api/dns/add', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ dns: newDns, value: newValue }),
-      })
-      if (response.ok) {
-        setNewDns('')
-        setNewValue('')
-        fetchRecords()
-      } else {
-        const errorData = await response.json()
-        if (errorData.redirect) {
-          router.push(errorData.redirect)
+    if (await checkAuth()) {
+      try {
+        const response = await fetch("/api/dns/add", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ dns: newDns, value: newValue }),
+        })
+        if (response.ok) {
+          setNewDns("")
+          setNewValue("")
+          fetchRecords()
         } else {
-          throw new Error(errorData.error || 'Failed to add DNS record')
+          throw new Error("Failed to add DNS record")
         }
+      } catch (error) {
+        console.error("Error adding record:", error)
       }
-    } catch (error) {
-      console.error('Error adding record:', error)
-      setError(error instanceof Error ? error.message : 'Failed to add DNS record')
     }
   }
 
   const handleUpdateRecord = async (id: string, newValue: string) => {
-    setError(null)
-    try {
-      const response = await fetch('/api/dns/update', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id, value: newValue }),
-      })
-      if (response.ok) {
-        fetchRecords()
-      } else {
-        const errorData = await response.json()
-        if (errorData.redirect) {
-          router.push(errorData.redirect)
+    if (await checkAuth()) {
+      try {
+        const response = await fetch("/api/dns/update", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id, value: newValue }),
+        })
+        if (response.ok) {
+          fetchRecords()
         } else {
-          throw new Error(errorData.error || 'Failed to update DNS record')
+          throw new Error("Failed to update DNS record")
         }
+      } catch (error) {
+        console.error("Error updating record:", error)
       }
-    } catch (error) {
-      console.error('Error updating record:', error)
-      setError(error instanceof Error ? error.message : 'Failed to update DNS record')
     }
   }
 
   const handleDeleteRecord = async (id: string) => {
-    setError(null)
-    try {
-      const response = await fetch('/api/dns/delete', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id }),
-      })
-      if (response.ok) {
-        fetchRecords()
-      } else {
-        const errorData = await response.json()
-        if (errorData.redirect) {
-          router.push(errorData.redirect)
+    if (await checkAuth()) {
+      try {
+        const response = await fetch("/api/dns/delete", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id }),
+        })
+        if (response.ok) {
+          fetchRecords()
         } else {
-          throw new Error('Failed to delete DNS record')
+          throw new Error("Failed to delete DNS record")
         }
+      } catch (error) {
+        console.error("Error deleting record:", error)
       }
-    } catch (error) {
-      console.error('Error deleting record:', error)
-      setError('Failed to delete DNS record. Please try again.')
     }
   }
 
@@ -127,7 +124,6 @@ export default function Dashboard() {
   return (
     <div className="space-y-4">
       <h1 className="text-2xl font-bold">Dashboard</h1>
-      {error && <p className="text-red-500">{error}</p>}
       <form onSubmit={handleAddRecord} className="space-y-2">
         <input
           type="text"
