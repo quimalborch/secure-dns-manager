@@ -1,13 +1,21 @@
 import { NextResponse } from 'next/server'
+import { cookies } from 'next/headers'
 import prisma from '../../../../lib/prisma'
-import { encrypt, decrypt, hashPassword } from '../../../../lib/crypto'
+import { encrypt, decrypt } from '../../../../lib/crypto'
 
 export async function POST(req: Request) {
-  const { id, value, password } = await req.json()
-  const hashedPassword = hashPassword(password)
+  const cookieStore = cookies()
+  const authCookie = cookieStore.get('auth')
+
+  if (!authCookie) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  }
+
+  const hashedPassword = authCookie.value
+
+  const { id, value } = await req.json()
 
   try {
-    // Fetch the existing record
     const existingRecord = await prisma.dnsRecord.findUnique({
       where: { id, userId: hashedPassword }
     })
@@ -16,12 +24,11 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'DNS record not found' }, { status: 404 })
     }
 
-    const decryptedDns = decrypt(existingRecord.dns, password)
-    const decryptedToken = decrypt(existingRecord.token, password)
+    const decryptedDns = decrypt(existingRecord.dns, hashedPassword)
+    const decryptedToken = decrypt(existingRecord.token, hashedPassword)
 
     // Call anondns.net API to update the DNS
     const response = await fetch(`https://anondns.net/api/set/${decryptedDns}.anondns.net/${decryptedToken}/a/${value}`)
-    console.log(`https://anondns.net/api/set/${decryptedDns}.anondns.net/${decryptedToken}/a/${value}`)
     
     if (!response.ok) {
       return NextResponse.json({ error: 'Failed to update DNS with anondns.net' }, { status: 500 })
@@ -33,7 +40,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'anondns.net API returned an error' }, { status: 500 })
     }
 
-    const encryptedValue = encrypt(value, password)
+    const encryptedValue = encrypt(value, hashedPassword)
 
     // Update the local record
     await prisma.dnsRecord.update({

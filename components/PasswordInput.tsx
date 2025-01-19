@@ -27,3 +27,4 @@ export function PasswordInput({ onSubmit }: PasswordInputProps) {
     </form>
   )
 }
+

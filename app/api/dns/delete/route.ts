@@ -1,15 +1,28 @@
 import { NextResponse } from 'next/server'
+import { cookies } from 'next/headers'
 import prisma from '../../../../lib/prisma'
-import { hashPassword } from '../../../../lib/crypto'
 
 export async function POST(req: Request) {
-  const { id, password } = await req.json()
-  const hashedPassword = hashPassword(password)
+  const cookieStore = cookies()
+  const authCookie = cookieStore.get('auth')
 
-  await prisma.dnsRecord.delete({
-    where: { id, userId: hashedPassword }
-  })
+  if (!authCookie) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  }
 
-  return NextResponse.json({ success: true })
+  const hashedPassword = authCookie.value
+
+  const { id } = await req.json()
+
+  try {
+    await prisma.dnsRecord.delete({
+      where: { id, userId: hashedPassword }
+    })
+
+    return NextResponse.json({ success: true })
+  } catch (error) {
+    console.error('Failed to delete DNS record:', error)
+    return NextResponse.json({ error: 'Failed to delete DNS record' }, { status: 500 })
+  }
 }
 
