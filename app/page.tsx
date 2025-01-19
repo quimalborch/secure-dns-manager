@@ -112,12 +112,12 @@ export default function Login() {
         </div>
         <p className="text-gray-400">Visit our GitHub repository for more information:</p>
         <a
-          href="https://github.com/yourusername/secure-dns-manager"
+          href="https://github.com/quimalborch/secure-dns-manager"
           target="_blank"
           rel="noopener noreferrer"
           className="text-green-500 hover:underline"
         >
-          https://github.com/yourusername/secure-dns-manager
+          https://github.com/quimalborch/secure-dns-manager
         </a>
       </motion.div>
     </div>
