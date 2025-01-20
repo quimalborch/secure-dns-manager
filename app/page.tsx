@@ -41,7 +41,7 @@ export default function Login() {
   }
 
   return (
-    <div className="min-h-screen bg-black text-white flex flex-col justify-center items-center p-4">
+    <div className="min-h-screen bg-black/70 text-white flex flex-col justify-center items-center p-4">
       <BackgroundAnimation />
       <motion.div
         initial={{ opacity: 0, y: -50 }}
