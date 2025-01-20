@@ -6,12 +6,12 @@ export async function POST(req: Request) {
   const hashedPassword = hashPassword(password)
 
   const response = NextResponse.json({ success: true })
-  response.cookies.set('auth', hashedPassword, { 
-    httpOnly: true, 
+  response.cookies.set('auth', hashedPassword, {
+    httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
     sameSite: 'strict',
-    maxAge: 15 * 60 // 15 minutes in seconds
-    //maxAge: 30 // 30 seconds
+    maxAge: 15 * 60,
+    path: '/'
   })
 
   return response
