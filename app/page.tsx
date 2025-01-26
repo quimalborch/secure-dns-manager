@@ -7,7 +7,6 @@ import { Loader2, Lock, Globe, Shield, Key } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
-import { toast } from "@/components/ui/use-toast"
 import { BackgroundAnimation } from "@/components/background-animation"
 
 export default function Login() {
@@ -31,11 +30,6 @@ export default function Login() {
       }
     } catch (error) {
       console.error("Login error:", error)
-      toast({
-        title: "Error",
-        description: "Login failed. Please try again.",
-        variant: "destructive",
-      })
     }
     setIsLoading(false)
   }

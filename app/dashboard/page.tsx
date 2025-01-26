@@ -18,8 +18,8 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog"
 import { Label } from "@/components/ui/label"
-import { toast } from "@/components/ui/use-toast"
 import { BackgroundAnimation } from "@/components/background-animation"
+import { Notification } from "@/components/Notification"
 
 interface DnsRecord {
   id: string
@@ -28,82 +28,103 @@ interface DnsRecord {
   token: string
 }
 
+interface NotificationState {
+  message: string
+  type: "success" | "error"
+}
+
+const isValidIPv4 = (ip: string) => {
+  const regex = /^(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$/
+  return regex.test(ip)
+}
+
+const checkAuth = async () => {
+  const response = await fetch("/api/check-auth")
+  if (!response.ok) {
+    window.location.href = "/"
+    return false
+  }
+  return true
+}
+
+const fetchRecords = async (setRecords: (records: DnsRecord[]) => void, setIsLoading: (loading: boolean) => void) => {
+  try {
+    const response = await fetch("/api/dns")
+    if (response.ok) {
+      const data = await response.json()
+      setRecords(data)
+    } else {
+      throw new Error("Failed to fetch records")
+    }
+  } catch (error) {
+    console.error("Error fetching records:", error)
+    throw new Error("Failed to fetch DNS records. Please try again.")
+  }
+  setIsLoading(false)
+}
+
 export default function Dashboard() {
   const [records, setRecords] = useState<DnsRecord[]>([])
   const [newDns, setNewDns] = useState("")
   const [newValue, setNewValue] = useState("")
   const [isLoading, setIsLoading] = useState(true)
   const [isAddingRecord, setIsAddingRecord] = useState(false)
+  const [notification, setNotification] = useState<NotificationState | null>(null)
   const router = useRouter()
-
-  const checkAuth = async () => {
-    const response = await fetch("/api/check-auth")
-    if (!response.ok) {
-      router.push("/")
-      return false
-    }
-    return true
-  }
 
   useEffect(() => {
     const initializeDashboard = async () => {
+      setIsLoading(true)
       if (await checkAuth()) {
-        fetchRecords()
+        try {
+          await fetchRecords(setRecords, setIsLoading)
+        } catch (error) {
+          setNotification({
+            message: error instanceof Error ? error.message : "An unknown error occurred",
+            type: "error",
+          })
+        }
       }
     }
     initializeDashboard()
   }, [])
 
-  const fetchRecords = async () => {
-    setIsLoading(true)
-    if (await checkAuth()) {
-      try {
-        const response = await fetch("/api/dns")
-        if (response.ok) {
-          const data = await response.json()
-          setRecords(data)
-        } else {
-          throw new Error("Failed to fetch records")
-        }
-      } catch (error) {
-        console.error("Error fetching records:", error)
-        toast({
-          title: "Error",
-          description: "Failed to fetch DNS records. Please try again.",
-          variant: "destructive",
-        })
-      }
-    }
-    setIsLoading(false)
-  }
-
   const handleAddRecord = async (e: React.FormEvent) => {
     e.preventDefault()
     setIsAddingRecord(true)
     if (await checkAuth()) {
+      if (!isValidIPv4(newValue)) {
+        setNotification({
+          message: "Invalid IP address. Please enter a valid IPv4 address.",
+          type: "error",
+        })
+        setIsAddingRecord(false)
+        return
+      }
       try {
         const response = await fetch("/api/dns/add", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ dns: newDns, value: newValue }),
         })
+        const data = await response.json()
+
         if (response.ok) {
           setNewDns("")
           setNewValue("")
-          fetchRecords()
-          toast({
-            title: "Success",
-            description: "DNS record added successfully.",
+          await fetchRecords(setRecords, setIsLoading)
+          setNotification({
+            message: "DNS record added successfully",
+            type: "success",
           })
         } else {
-          throw new Error("Failed to add DNS record")
+          throw new Error(data.error || "Failed to add DNS record")
         }
       } catch (error) {
         console.error("Error adding record:", error)
-        toast({
-          title: "Error",
-          description: "Failed to add DNS record. Please try again.",
-          variant: "destructive",
+        setNotification({
+          message: error instanceof Error ? error.message : "Failed to add DNS record. Please try again.",
+          type: "error",
         })
       }
     }
@@ -118,21 +139,22 @@ export default function Dashboard() {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ id, value: newValue }),
         })
+        const data = await response.json()
+
         if (response.ok) {
-          fetchRecords()
-          toast({
-            title: "Success",
-            description: "DNS record updated successfully.",
+          await fetchRecords(setRecords, setIsLoading)
+          setNotification({
+            message: "DNS record updated successfully",
+            type: "success",
           })
         } else {
-          throw new Error("Failed to update DNS record")
+          throw new Error(data.error || "Failed to update DNS record")
         }
       } catch (error) {
         console.error("Error updating record:", error)
-        toast({
-          title: "Error",
-          description: "Failed to update DNS record. Please try again.",
-          variant: "destructive",
+        setNotification({
+          message: error instanceof Error ? error.message : "Failed to update DNS record. Please try again.",
+          type: "error",
         })
       }
     }
@@ -146,21 +168,22 @@ export default function Dashboard() {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ id }),
         })
+        const data = await response.json()
+
         if (response.ok) {
           setRecords(records.filter((record) => record.id !== id))
-          toast({
-            title: "Success",
-            description: "DNS record deleted successfully.",
+          setNotification({
+            message: "DNS record deleted successfully",
+            type: "success",
           })
         } else {
-          throw new Error("Failed to delete DNS record")
+          throw new Error(data.error || "Failed to delete DNS record")
         }
       } catch (error) {
         console.error("Error deleting record:", error)
-        toast({
-          title: "Error",
-          description: "Failed to delete DNS record. Please try again.",
-          variant: "destructive",
+        setNotification({
+          message: error instanceof Error ? error.message : "Failed to delete DNS record. Please try again.",
+          type: "error",
         })
       }
     }
@@ -174,7 +197,7 @@ export default function Dashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-black/70 text-white">
+    <div className="min-h-screen bg-black text-white">
       <BackgroundAnimation />
       <div className="container mx-auto p-8">
         <motion.div initial={{ opacity: 0, y: -50 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
@@ -277,14 +300,19 @@ export default function Dashboard() {
             <CardFooter>
               <form onSubmit={handleAddRecord} className="space-y-4 w-full">
                 <div className="flex space-x-4">
-                  <Input
-                    type="text"
-                    value={newDns}
-                    onChange={(e) => setNewDns(e.target.value)}
-                    placeholder="New DNS"
-                    required
-                    className="flex-1 bg-gray-800 text-white"
-                  />
+                  <div className="flex-1 relative">
+                    <Input
+                      type="text"
+                      value={newDns}
+                      onChange={(e) => setNewDns(e.target.value)}
+                      placeholder="New DNS"
+                      required
+                      className="bg-gray-800 text-white pr-24"
+                    />
+                    <span className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 pointer-events-none">
+                      .anondns.net
+                    </span>
+                  </div>
                   <Input
                     type="text"
                     value={newValue}
@@ -307,7 +335,11 @@ export default function Dashboard() {
           </Card>
         </motion.div>
       </div>
+      <AnimatePresence>
+        {notification && (
+          <Notification message={notification.message} type={notification.type} onClose={() => setNotification(null)} />
+        )}
+      </AnimatePresence>
     </div>
   )
 }
-

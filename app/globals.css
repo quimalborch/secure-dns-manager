@@ -28,3 +28,32 @@ body {
   @apply bg-background text-foreground;
 }
 
+/* Toast styles */
+.ToastRoot {
+  z-index: 100;
+}
+
+.ToastViewport {
+  z-index: 100;
+}
+
+.ToastAction {
+  @apply bg-gray-800 hover:bg-gray-700;
+}
+
+/* Add animation for toasts */
+@keyframes slideIn {
+  from {
+    transform: translateY(100%) translateX(-50%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(-50%) translateX(-50%);
+    opacity: 1;
+  }
+}
+
+.toast-animation {
+  animation: slideIn 0.3s ease-out;
+}
+

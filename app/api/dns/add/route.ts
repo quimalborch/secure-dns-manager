@@ -1,51 +1,67 @@
-import { NextResponse } from 'next/server'
-import { cookies } from 'next/headers'
-import prisma from '../../../../lib/prisma'
-import { encrypt } from '../../../../lib/crypto'
+import { NextResponse } from "next/server"
+import { cookies } from "next/headers"
+import prisma from "../../../../lib/prisma"
+import { encrypt } from "../../../../lib/crypto"
 
 export async function POST(req: Request) {
   const cookieStore = cookies()
-  const authCookie = cookieStore.get('auth')
+  const authCookie = cookieStore.get("auth")
 
   if (!authCookie) {
-    return NextResponse.json({ error: 'Unauthorized', redirect: '/' }, { status: 401 })
+    return NextResponse.json({ error: "Unauthorized", redirect: "/" }, { status: 401 })
   }
 
   const userId = authCookie.value
 
-  const { dns, value } = await req.json()
-
-  // Call anondns.net API to register the DNS
-  const response = await fetch(`https://anondns.net/api/register/${dns}.anondns.net/a/${value}`)
-  
-  if (!response.ok) {
-    return NextResponse.json({ error: 'Failed to register DNS with anondns.net' }, { status: 500 })
-  }
-
-  const anonDnsData = await response.json()
-
-  if (anonDnsData.code !== 0) {
-    return NextResponse.json({ error: 'anondns.net API returned an error' }, { status: 500 })
-  }
-
-  const encryptedDns = encrypt(dns, userId)
-  const encryptedValue = encrypt(value, userId)
-  const encryptedToken = encrypt(anonDnsData.token, userId)
-
   try {
-    await prisma.dnsRecord.create({
-      data: {
-        userId: userId,
-        dns: encryptedDns,
-        value: encryptedValue,
-        token: encryptedToken
-      }
-    })
+    const { dns, value } = await req.json()
 
-    return NextResponse.json({ success: true })
+    // Call anondns.net API to register the DNS
+    const response = await fetch(`https://anondns.net/api/register/${dns}.anondns.net/a/${value}`)
+    const anonDnsData = await response.json()
+
+    if (!response.ok || anonDnsData.code !== 0) {
+      console.error("AnonDNS API error:", anonDnsData)
+      return NextResponse.json(
+        {
+          error: anonDnsData.data || "Failed to register DNS with anondns.net. Please check your DNS and value.",
+        },
+        { status: 400 },
+      )
+    }
+
+    const encryptedDns = encrypt(dns, userId)
+    const encryptedValue = encrypt(value, userId)
+    const encryptedToken = encrypt(anonDnsData.token, userId)
+
+    try {
+      await prisma.dnsRecord.create({
+        data: {
+          userId: userId,
+          dns: encryptedDns,
+          value: encryptedValue,
+          token: encryptedToken,
+        },
+      })
+
+      return NextResponse.json({ success: true })
+    } catch (error) {
+      console.error("Failed to create DNS record:", error)
+      return NextResponse.json(
+        {
+          error: "Failed to save DNS record to database",
+        },
+        { status: 500 },
+      )
+    }
   } catch (error) {
-    console.error('Failed to create DNS record:', error)
-    return NextResponse.json({ error: 'Failed to create DNS record' }, { status: 500 })
+    console.error("Error in DNS add route:", error)
+    return NextResponse.json(
+      {
+        error: "Internal server error",
+      },
+      { status: 500 },
+    )
   }
 }
 
