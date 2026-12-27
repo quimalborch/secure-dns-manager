@@ -332,7 +332,7 @@ export default function Dashboard() {
                   animate={{ opacity: 1, height: "auto" }}
                   exit={{ opacity: 0, height: 0 }}
                   transition={{ duration: 0.3 }}
-                  className="overflow-hidden border-b border-border last:border-0"
+                  className="overflow-y-clip border-b border-border last:border-0"
                 >
                   <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 py-5 md:grid-cols-[minmax(0,1fr)_10rem_auto] md:gap-x-8 md:py-6">
                     <h2 className="col-span-2 wrap-break-word font-display text-[1.75rem] leading-tight tracking-[-0.035em] md:col-span-1 md:text-[2.25rem]">
