@@ -1,120 +1,177 @@
-# DNS Manager
+<div align="center">
 
-## Project Description
-DNS Manager is a modern and secure web application designed to efficiently manage DNS records. This project emphasizes client security and delivers a seamless user experience with a modern and optimized interface.
+<img src="app/icon.svg" width="88" alt="">
 
----
+# Secure DNS Manager
 
-## Table of Contents
-- [Installation](#installation)
-- [Usage](#usage)
-- [Key Features](#key-features)
-- [Technical Architecture](#technical-architecture)
-- [System Requirements](#system-requirements)
-- [License](#license)
+**DNS, kept quiet.** Create [anondns.net](https://anondns.net/) names, point them at any IPv4 address and store them encrypted.
 
----
+[![License: MIT](docs/badges/license.svg)](LICENSE)
+![Next.js 16](docs/badges/nextjs.svg)
+![TypeScript](docs/badges/typescript.svg)
+![PostgreSQL](docs/badges/postgresql.svg)
 
-## Installation
+[**Use it now**](https://dns.quimalborch.com/) · [Self-host it](#self-hosting) · [How it stays private](#how-it-stays-private)
 
-### Step 1: Clone the Repository
+<a href="https://dns.quimalborch.com/"><img src="docs/images/home.webp" alt="Home page: the title “DNS, kept quiet” over a blue sky, with a single password field"></a>
+
+</div>
+
+## Two ways to use it
+
+| | Hosted | Self-hosted |
+| --- | --- | --- |
+| **Best for** | Quick personal use | Full control over your data |
+| **Setup** | None. Open [dns.quimalborch.com](https://dns.quimalborch.com/) and type a password | Node.js, PostgreSQL and [a few commands](#self-hosting) |
+| **Where records live** | In the hosted database, encrypted | In your own database, encrypted |
+
+It's the same app either way, and anyone is free to host their own.
+
+## Features
+
+- **One password, one vault.** No email, username or sign-up. A new password opens a new vault.
+- **Encrypted records.** Names, addresses and tokens are encrypted with AES-256-GCM before they reach the database.
+- **Everything in one place.** Create names, change where they point and remove them from your vault.
+- **Closes on its own.** Sessions end 15 minutes after you open them.
+- **English and Spanish.** It follows your browser until you pick a language.
+
+## Take a look
+
+### Your names, at a glance
+
+Add a name, give it an address and it's registered with anondns.net.
+
+![Dashboard listing four sample names with their IPv4 addresses, and a form to add another](docs/images/dashboard.webp)
+
+### Point a name somewhere else
+
+The app keeps the token anondns.net needs for changes, so all you type is the new address.
+
+![Dialog for editing the address of home-server.anondns.net](docs/images/edit.webp)
+
+### Know what deleting does
+
+Deleting removes a name from your vault. It stays registered at anondns.net, and the app tells you so first.
+
+![Dialog explaining that a deleted name stays registered at anondns.net](docs/images/delete.webp)
+
+### See what the database sees
+
+Move the lens on the home page to compare a stored record with the readable one.
+
+![Rows of encrypted text with a glass lens revealing two readable names](docs/images/encryption.webp)
+
+### In your language
+
+![Home page in Spanish with the language menu open](docs/images/languages.webp)
+
+## Self-hosting
+
+You need:
+
+- **Node.js** 20.19 or later, 22.12 or later, or 24
+- **PostgreSQL**, local or managed
+- **HTTPS**, if you open the app from anywhere other than `localhost`
+
+### 1. Get the code
+
 ```bash
-$ git clone https://github.com/quimalborch/secure-dns-manager.git
-$ cd secure-dns-manager
+git clone https://github.com/quimalborch/secure-dns-manager.git
+cd secure-dns-manager
+npm ci
 ```
 
-### Step 2: Install Dependencies
+### 2. Connect a database
+
+Create a `.env` file in the project root:
+
+```dotenv
+POSTGRES_PRISMA_URL="postgresql://user:password@localhost:5432/secure_dns"
+POSTGRES_URL_NON_POOLING="postgresql://user:password@localhost:5432/secure_dns"
+```
+
+| Variable | Used for |
+| --- | --- |
+| `POSTGRES_PRISMA_URL` | The app's connection. It can go through a connection pooler. |
+| `POSTGRES_URL_NON_POOLING` | Migrations, which need a direct connection. |
+
+Without a pooler, use the same URL for both. Then create the tables:
+
 ```bash
-$ npm install
+npx prisma migrate deploy
 ```
 
-### Step 3: Configure Environment Variables
-Create a `.env` file in the root of the project and define the following variables:
-```
-POSTGRES_PRISMA_URL=your_prisma_url
-POSTGRES_URL_NON_POOLING=your_non_pooling_url
-```
+### 3. Start it
 
-### Step 4: Set Up the Database
-Run Prisma migrations:
 ```bash
-$ npx prisma migrate deploy
+npm run build
+npm start
 ```
 
-### Step 5: Start the Development Server
+Open [localhost:3000](http://localhost:3000) and type a password to create your first vault. For another port, run `npm start -- -p 8080`.
+
+> [!IMPORTANT]
+> In production the session cookie is only sent over HTTPS. Put the app behind a reverse proxy with a certificate, or you won't be able to stay logged in from other devices.
+
+### Updating
+
 ```bash
-$ npm run dev
+git pull
+npm ci
+npx prisma migrate deploy
+npm run build
 ```
 
----
+Then restart the app.
 
-## Usage
+## How it stays private
 
-1. Open the application in your browser at [http://localhost:3000](http://localhost:3000).
-2. Type a password. A new one opens a new vault; there is no way to recover it.
-3. Explore features such as DNS record CRUD operations, data visualization, and interface customization.
+```mermaid
+flowchart LR
+    P[Password] -->|scrypt| S[Secret]
+    S -->|HKDF| I[Vault ID]
+    S -->|HKDF| K[Record key]
+    I -->|finds records| D[(PostgreSQL)]
+    K -->|encrypts and decrypts| D
+```
 
----
+- The database stores the vault ID and the encrypted records, never the password or the key.
+- The secret stays in an HTTP-only session cookie in your browser.
+- Each encrypted value is tied to its vault and column, so it can't be moved to another one unnoticed.
 
-## Key Features
-- **Authentication System**: One password opens one vault. No email or username.
-- **DNS Management**: Intuitive control panel with full CRUD interface for managing DNS records.
-- **Security**: Records are encrypted on the server with AES-256-GCM. The key is derived from your password with scrypt and is never stored; the database only holds an unrelated identifier.
-- **Languages**: English and Spanish. It follows the browser until you pick one in the header. Add more in `lib/i18n`.
-- **Advanced UI/UX**:
-  - Light theme with liquid glass surfaces (`<Glass />`).
-  - Live WebGL sky with `<Sky />`.
-  - Integrated notification system with toast.
-  - Reusable components.
-- **Data Visualization**:
-  - `<Sidebar />` with collapsible states.
-  - `<Chart />` for interactive charts.
-  - `<Carousel />` with custom controls.
-- **Optimization**:
-  - Lazy loading of components.
-  - Image optimization.
-  - Smart rendering strategies.
+The code is in [`lib/vault.ts`](lib/vault.ts).
 
----
+**What to keep in mind**
 
-## Technical Architecture
+- **Choose a long, unique password.** It's the only thing protecting a vault, and anyone who types the same one opens the same vault.
+- **It can't be recovered.** If you lose the password, you lose access to those records.
+- **Encryption happens on the server.** Whoever runs an instance could, in principle, see passwords as they arrive. If that matters to you, host your own.
+- **DNS is public.** Encryption protects your list of names, not the names themselves: anyone who knows one can look up its address.
+- **There's no built-in rate limiting.** If your instance is open to the internet, add it in your reverse proxy.
 
-### Frontend
-- **Main Framework**: [Next.js 16](https://nextjs.org/)
-- **Language**: TypeScript
-- **CSS Framework**: Tailwind CSS 4
-- **UI Library**: [shadcn/ui](https://ui.shadcn.dev) (based on Radix UI)
-- **Animations**: Framer Motion
+## Development
 
-### State Management
-- React Hooks for local state.
-- Context API for global state.
-- Persistent state with cookies.
+```bash
+npm run dev        # development server on localhost:3000
+npm run typecheck  # check types
+```
 
-### Database
-- Prisma ORM for data management.
-- PostgreSQL as the primary database.
+| Path | What's there |
+| --- | --- |
+| `app/` | Pages and API routes |
+| `components/` | Interface, including the glass and sky effects |
+| `lib/vault.ts` | Key derivation and encryption |
+| `lib/i18n/` | Languages and translations |
+| `prisma/` | Database schema and migrations |
 
-### Development Features
-- ESLint configured for code analysis.
-- Prettier for automatic formatting.
-- TypeScript strict mode enabled.
-- Enhanced accessibility with WAI-ARIA components.
+Built with [Next.js](https://nextjs.org/), [React](https://react.dev/), [Tailwind CSS](https://tailwindcss.com/), [Radix UI](https://www.radix-ui.com/) and [Prisma](https://www.prisma.io/).
 
----
+**Adding a language:** list it in `lib/i18n/config.ts`, copy `lib/i18n/en.ts`, translate it and register it in `lib/i18n/dictionaries.ts`.
 
-## System Requirements
-- **Node.js**: >= 20.12
-- **PostgreSQL**
-- **Environment Variables**:
-  - `POSTGRES_PRISMA_URL`: PostgreSQL connection URL with pooling for Prisma.
-  - `POSTGRES_URL_NON_POOLING`: PostgreSQL connection URL without pooling.
+Found a bug or have an idea? [Open an issue](https://github.com/quimalborch/secure-dns-manager/issues) or send a pull request.
 
----
+## Credits
 
-## License
-This project is licensed under the [MIT License](./LICENSE). Feel free to use and modify it as needed.
+This project wouldn't be possible without [anondns.net](https://anondns.net/), which registers and serves the names.
 
----
-
-Thank you for using DNS Manager! If you have any questions or suggestions, feel free to open an issue or contribute to the project.
+Made by [Quim Alborch](https://quimalborch.com). Released under the [MIT License](LICENSE).
