@@ -1,30 +1,26 @@
 import { NextResponse } from 'next/server'
-import { cookies } from 'next/headers'
 import prisma from '../../../lib/prisma'
-import { decrypt } from '../../../lib/crypto'
+import { getVault, unseal } from "@/lib/vault"
 
 export async function GET(req: Request) {
-  const cookieStore = cookies()
-  const authCookie = cookieStore.get('auth')
+  const vault = await getVault()
 
-  if (!authCookie) {
+  if (!vault) {
     return NextResponse.json({ error: 'Unauthorized', redirect: '/' }, { status: 401 })
   }
 
-  const userId = authCookie.value
-
   try {
     const records = await prisma.dnsRecord.findMany({
-      where: { userId: userId }
+      where: { userId: vault.id }
     })
 
     const decryptedRecords = records.map(record => {
       try {
         return {
           id: record.id,
-          dns: decrypt(record.dns, userId),
-          value: decrypt(record.value, userId),
-          token: decrypt(record.token, userId)
+          dns: unseal(record.dns, vault, "dns"),
+          value: unseal(record.value, vault, "value"),
+          token: unseal(record.token, vault, "token")
         }
       } catch (error) {
         console.error(`Failed to decrypt record ${record.id}:`, error)

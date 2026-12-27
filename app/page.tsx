@@ -1,120 +1,74 @@
-"use client"
+import { CipherLens } from "@/components/cipher-lens"
+import { Glass } from "@/components/glass"
+import { LoginForm } from "@/components/login-form"
+import { SiteHeader } from "@/components/site-header"
+import { Sky } from "@/components/sky"
 
-import { useState } from "react"
-import { useRouter } from "next/navigation"
-import { motion } from "framer-motion"
-import { Loader2, Lock, Globe, Shield, Key } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
-import { BackgroundAnimation } from "@/components/background-animation"
+const REPOSITORY = "https://github.com/quimalborch/secure-dns-manager"
 
-export default function Login() {
-  const [password, setPassword] = useState("")
-  const [isLoading, setIsLoading] = useState(false)
-  const router = useRouter()
+const FACTS = [
+  {
+    title: "Encrypted before it's saved",
+    body: "Names, addresses and tokens are encrypted with AES-256 before they reach the database.",
+  },
+  {
+    title: "No account to create",
+    body: "There's no email and no username. The password you type is what opens your vault.",
+  },
+  {
+    title: "Closes on its own",
+    body: "Your session ends 15 minutes after you open it, even if you forget to log out.",
+  },
+]
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setIsLoading(true)
-    try {
-      const response = await fetch("/api/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ password }),
-      })
-      if (response.ok) {
-        router.push("/dashboard")
-      } else {
-        throw new Error("Login failed")
-      }
-    } catch (error) {
-      console.error("Login error:", error)
-    }
-    setIsLoading(false)
-  }
-
+export default function Home() {
   return (
-    <div className="min-h-screen bg-black/70 text-white flex flex-col justify-center items-center p-4">
-      <BackgroundAnimation />
-      <motion.div
-        initial={{ opacity: 0, y: -50 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-        className="w-full max-w-md"
-      >
-        <Card className="bg-gray-900 border-gray-800">
-          <CardHeader>
-            <CardTitle className="text-3xl font-bold text-green-500 flex items-center justify-center">
-              <Lock className="mr-2" /> Secure DNS Manager
-            </CardTitle>
-            <CardDescription className="text-center text-gray-400">
-              Enter your password to access the encrypted DNS records
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="space-y-2">
-                <Input
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Enter your password"
-                  required
-                  className="bg-gray-800 text-white border-gray-700"
-                />
-              </div>
-              <Button type="submit" className="w-full bg-green-600 hover:bg-green-700" disabled={isLoading}>
-                {isLoading ? (
-                  <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Logging in...
-                  </>
-                ) : (
-                  <>
-                    <Key className="mr-2 h-4 w-4" />
-                    Login
-                  </>
-                )}
-              </Button>
-            </form>
-          </CardContent>
-        </Card>
-      </motion.div>
+    <>
+      <main className="p-2 sm:p-4">
+        <section className="relative flex min-h-[min(46rem,calc(100svh-4rem))] flex-col overflow-hidden rounded-[2.25rem] sm:rounded-[3.5rem]">
+          <Sky />
+          <SiteHeader>
+            <Glass className="rounded-full" bezel={14} strength={24}>
+              <a href={REPOSITORY} target="_blank" rel="noopener noreferrer" className="btn">
+                GitHub
+              </a>
+            </Glass>
+          </SiteHeader>
+          <div className="relative m-auto w-full px-4 pb-20 pt-14 sm:px-8">
+            <h1 className="display text-center text-[clamp(3.5rem,10vw,8rem)]">DNS, kept quiet</h1>
+            <p className="mx-auto mb-10 mt-6 max-w-136 text-balance text-center text-lg leading-snug text-foreground/80 sm:text-2xl sm:leading-snug">
+              Create anondns.net names, point them anywhere and store them encrypted.
+            </p>
+            <LoginForm />
+          </div>
+        </section>
 
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 0.5, duration: 0.5 }}
-        className="mt-8 text-center max-w-2xl"
-      >
-        <h2 className="text-2xl font-bold text-green-500 mb-4">About Secure DNS Manager</h2>
-        <p className="text-gray-400 mb-4">
-          Secure DNS Manager is a cutting-edge application designed for managing encrypted DNS records with unparalleled
-          privacy and security. Built with Next.js and leveraging client-side AES-256-CBC encryption, it ensures that
-          your sensitive DNS information remains protected at all times.
-        </p>
-        <div className="flex justify-center space-x-4 mb-4">
-          <div className="flex items-center">
-            <Globe className="text-green-500 mr-2" />
-            <span>Encrypted DNS Management</span>
-          </div>
-          <div className="flex items-center">
-            <Shield className="text-green-500 mr-2" />
-            <span>Client-Side Encryption</span>
-          </div>
-        </div>
-        <p className="text-gray-400">Visit our GitHub repository for more information:</p>
+        <section className="mx-auto max-w-300 px-2 pt-24 sm:px-6 sm:pt-36">
+          <h2 className="display mx-auto mb-12 max-w-200 text-center text-[clamp(2.5rem,6vw,4.75rem)] sm:mb-16">
+            What gets stored, and what you see
+          </h2>
+          <CipherLens />
+          <dl className="grid gap-10 px-3 py-20 sm:grid-cols-3 sm:gap-12 sm:px-12 sm:py-24">
+            {FACTS.map(({ title, body }) => (
+              <div key={title}>
+                <dt className="text-lg font-semibold tracking-[-0.01em]">{title}</dt>
+                <dd className="mt-2 max-w-[36ch] text-pretty leading-relaxed text-muted-foreground">{body}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      </main>
+      <footer className="mx-auto flex max-w-300 flex-wrap justify-between gap-x-8 gap-y-2 px-7 pb-10 text-[0.9375rem] text-muted-foreground sm:px-16">
+        <p>Secure DNS Manager is open source under the MIT license.</p>
         <a
-          href="https://github.com/quimalborch/secure-dns-manager"
+          href={REPOSITORY}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-green-500 hover:underline"
+          className="font-medium text-primary underline-offset-4 hover:underline"
         >
-          https://github.com/quimalborch/secure-dns-manager
+          View the code on GitHub
         </a>
-      </motion.div>
-    </div>
+      </footer>
+    </>
   )
 }
-

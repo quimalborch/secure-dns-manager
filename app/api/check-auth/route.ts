@@ -1,14 +1,7 @@
 import { NextResponse } from "next/server"
-import { cookies } from "next/headers"
+import { getVault } from "@/lib/vault"
 
-export async function GET(req: Request) {
-  const cookieStore = cookies()
-  const authCookie = cookieStore.get("auth")
-
-  if (authCookie) {
-    return NextResponse.json({ authenticated: true })
-  } else {
-    return NextResponse.json({ authenticated: false }, { status: 401 })
-  }
+export async function GET() {
+  const authenticated = (await getVault()) !== null
+  return NextResponse.json({ authenticated }, { status: authenticated ? 200 : 401 })
 }
-

@@ -1,49 +1,18 @@
-'use client'
-
-import { useState } from 'react'
-import { useRouter } from 'next/navigation'
+import { LoginForm } from "@/components/login-form"
+import { SiteHeader } from "@/components/site-header"
+import { Sky } from "@/components/sky"
 
 export default function Login() {
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const router = useRouter()
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    const response = await fetch('/api/login', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password }),
-    })
-    if (response.ok) {
-      router.push('/dashboard')
-    } else {
-      alert('Login failed')
-    }
-  }
-
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
-      <input
-        type="email"
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
-        placeholder="Email"
-        required
-        className="w-full p-2 border rounded"
-      />
-      <input
-        type="password"
-        value={password}
-        onChange={(e) => setPassword(e.target.value)}
-        placeholder="Password"
-        required
-        className="w-full p-2 border rounded"
-      />
-      <button type="submit" className="w-full p-2 bg-blue-500 text-white rounded">
-        Login
-      </button>
-    </form>
+    <main className="p-2 sm:p-4">
+      <section className="relative flex min-h-[calc(100svh-1rem)] flex-col overflow-hidden rounded-[2.25rem] sm:min-h-[calc(100svh-2rem)] sm:rounded-[3.5rem]">
+        <Sky />
+        <SiteHeader />
+        <div className="relative m-auto w-full px-4 pb-20 pt-14 sm:px-8">
+          <h1 className="display mb-10 text-center text-[clamp(3rem,8vw,6rem)]">Open your vault</h1>
+          <LoginForm />
+        </div>
+      </section>
+    </main>
   )
 }
-

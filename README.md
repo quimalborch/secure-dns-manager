@@ -38,7 +38,7 @@ POSTGRES_URL_NON_POOLING=your_non_pooling_url
 ### Step 4: Set Up the Database
 Run Prisma migrations:
 ```bash
-$ npx prisma migrate dev
+$ npx prisma migrate deploy
 ```
 
 ### Step 5: Start the Development Server
@@ -51,18 +51,18 @@ $ npm run dev
 ## Usage
 
 1. Open the application in your browser at [http://localhost:3000](http://localhost:3000).
-2. Log in or register to start managing DNS records.
+2. Type a password. A new one opens a new vault; there is no way to recover it.
 3. Explore features such as DNS record CRUD operations, data visualization, and interface customization.
 
 ---
 
 ## Key Features
-- **Authentication System**: Implemented with JWT for token management and AES-256-CBC encryption on the client side.
+- **Authentication System**: One password opens one vault. No email or username.
 - **DNS Management**: Intuitive control panel with full CRUD interface for managing DNS records.
-- **Security**: Client-side data encryption, authentication middleware, and route protection.
+- **Security**: Records are encrypted on the server with AES-256-GCM. The key is derived from your password with scrypt and is never stored; the database only holds an unrelated identifier.
 - **Advanced UI/UX**:
-  - Modern dark theme.
-  - Smooth animations with `<BackgroundAnimation />`.
+  - Light theme with liquid glass surfaces (`<Glass />`).
+  - Live WebGL sky with `<Sky />`.
   - Integrated notification system with toast.
   - Reusable components.
 - **Data Visualization**:
@@ -79,9 +79,9 @@ $ npm run dev
 ## Technical Architecture
 
 ### Frontend
-- **Main Framework**: [Next.js 14.2.16](https://nextjs.org/)
+- **Main Framework**: [Next.js 16](https://nextjs.org/)
 - **Language**: TypeScript
-- **CSS Framework**: Tailwind CSS with custom configuration
+- **CSS Framework**: Tailwind CSS 4
 - **UI Library**: [shadcn/ui](https://ui.shadcn.dev) (based on Radix UI)
 - **Animations**: Framer Motion
 
@@ -103,7 +103,7 @@ $ npm run dev
 ---
 
 ## System Requirements
-- **Node.js**: >= 18
+- **Node.js**: >= 20.12
 - **PostgreSQL**
 - **Environment Variables**:
   - `POSTGRES_PRISMA_URL`: PostgreSQL connection URL with pooling for Prisma.

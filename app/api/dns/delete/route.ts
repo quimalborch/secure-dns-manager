@@ -1,22 +1,19 @@
 import { NextResponse } from 'next/server'
-import { cookies } from 'next/headers'
 import prisma from '../../../../lib/prisma'
+import { getVault } from '@/lib/vault'
 
 export async function POST(req: Request) {
-  const cookieStore = cookies()
-  const authCookie = cookieStore.get('auth')
+  const vault = await getVault()
 
-  if (!authCookie) {
+  if (!vault) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
-
-  const userId = authCookie.value
 
   const { id } = await req.json()
 
   try {
     await prisma.dnsRecord.delete({
-      where: { id, userId: userId }
+      where: { id, userId: vault.id }
     })
 
     return NextResponse.json({ success: true })

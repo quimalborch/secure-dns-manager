@@ -1,7 +1,10 @@
 import type React from "react"
-import { useState, useEffect } from "react"
-import { motion, AnimatePresence } from "framer-motion"
-import { X } from "lucide-react"
+import { useEffect, useRef } from "react"
+import { motion } from "framer-motion"
+import { Check, TriangleAlert, X } from "lucide-react"
+import { Glass } from "@/components/glass"
+
+const DURATION = 10_000
 
 interface NotificationProps {
   message: string
@@ -10,50 +13,48 @@ interface NotificationProps {
 }
 
 export const Notification: React.FC<NotificationProps> = ({ message, type, onClose }) => {
-  const [progress, setProgress] = useState(100)
+  const close = useRef(onClose)
+  close.current = onClose
 
   useEffect(() => {
-    const timer = setInterval(() => {
-      setProgress((oldProgress) => {
-        if (oldProgress <= 0) {
-          clearInterval(timer)
-          onClose()
-          return 0
-        }
-        return oldProgress - 1
-      })
-    }, 100)
+    const timer = setTimeout(() => close.current(), DURATION)
+    return () => clearTimeout(timer)
+  }, [])
 
-    return () => {
-      clearInterval(timer)
-    }
-  }, [onClose])
+  const isError = type === "error"
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 50 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: 50 }}
-      className={`fixed bottom-4 right-4 w-80 bg-gray-800 text-white p-4 rounded-lg shadow-lg ${
-        type === "error" ? "border-l-4 border-red-500" : "border-l-4 border-green-500"
-      }`}
+      role={isError ? "alert" : "status"}
+      initial={{ y: 120 }}
+      animate={{ y: 0 }}
+      exit={{ y: 160 }}
+      transition={{ type: "spring", stiffness: 320, damping: 30 }}
+      className="fixed inset-x-4 bottom-4 z-60 sm:inset-x-auto sm:bottom-6 sm:right-6 sm:w-100"
     >
-      <div className="flex justify-between items-start mb-2">
-        <p className="font-semibold">{type === "error" ? "Error" : "Success"}</p>
-        <button onClick={onClose} className="text-gray-400 hover:text-white">
-          <X size={18} />
+      <Glass className="glass-solid flex items-center gap-3 rounded-[1.75rem] py-3 pl-4 pr-3">
+        <span
+          className={`grid h-9 w-9 shrink-0 place-items-center rounded-full text-white ${
+            isError ? "bg-destructive" : "bg-primary"
+          }`}
+        >
+          {isError ? <TriangleAlert className="h-4.5 w-4.5" /> : <Check className="h-5 w-5" />}
+        </span>
+        <p className="min-w-0 flex-1 wrap-break-word font-medium leading-snug">{message}</p>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Dismiss"
+          className="grid h-10 w-10 shrink-0 place-items-center rounded-full hover:bg-foreground/5"
+        >
+          <X className="h-4.5 w-4.5" />
         </button>
-      </div>
-      <p className="mb-2">{message}</p>
-      <div className="w-full bg-gray-700 rounded-full h-1.5">
-        <motion.div
-          className={`h-1.5 rounded-full ${type === "error" ? "bg-red-500" : "bg-green-500"}`}
-          initial={{ width: "100%" }}
-          animate={{ width: `${progress}%` }}
-          transition={{ duration: 0.1, ease: "linear" }}
+        <span
+          aria-hidden="true"
+          className={`absolute inset-x-7 bottom-0 h-0.5 origin-left rounded-full ${isError ? "bg-destructive" : "bg-primary"}`}
+          style={{ animation: `countdown ${DURATION}ms linear forwards` }}
         />
-      </div>
+      </Glass>
     </motion.div>
   )
 }
-

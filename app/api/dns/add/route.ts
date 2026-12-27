@@ -1,17 +1,13 @@
 import { NextResponse } from "next/server"
-import { cookies } from "next/headers"
 import prisma from "../../../../lib/prisma"
-import { encrypt } from "../../../../lib/crypto"
+import { getVault, seal } from "@/lib/vault"
 
 export async function POST(req: Request) {
-  const cookieStore = cookies()
-  const authCookie = cookieStore.get("auth")
+  const vault = await getVault()
 
-  if (!authCookie) {
+  if (!vault) {
     return NextResponse.json({ error: "Unauthorized", redirect: "/" }, { status: 401 })
   }
-
-  const userId = authCookie.value
 
   try {
     const { dns, value } = await req.json()
@@ -30,14 +26,14 @@ export async function POST(req: Request) {
       )
     }
 
-    const encryptedDns = encrypt(dns, userId)
-    const encryptedValue = encrypt(value, userId)
-    const encryptedToken = encrypt(anonDnsData.token, userId)
+    const encryptedDns = seal(dns, vault, "dns")
+    const encryptedValue = seal(value, vault, "value")
+    const encryptedToken = seal(anonDnsData.token, vault, "token")
 
     try {
       await prisma.dnsRecord.create({
         data: {
-          userId: userId,
+          userId: vault.id,
           dns: encryptedDns,
           value: encryptedValue,
           token: encryptedToken,

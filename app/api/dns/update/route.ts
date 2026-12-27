@@ -1,31 +1,27 @@
 import { NextResponse } from 'next/server'
-import { cookies } from 'next/headers'
 import prisma from '../../../../lib/prisma'
-import { encrypt, decrypt } from '../../../../lib/crypto'
+import { getVault, seal, unseal } from "@/lib/vault"
 
 export async function POST(req: Request) {
-  const cookieStore = cookies()
-  const authCookie = cookieStore.get('auth')
+  const vault = await getVault()
 
-  if (!authCookie) {
+  if (!vault) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
-
-  const userId = authCookie.value
 
   const { id, value } = await req.json()
 
   try {
     const existingRecord = await prisma.dnsRecord.findUnique({
-      where: { id, userId: userId }
+      where: { id, userId: vault.id }
     })
 
     if (!existingRecord) {
       return NextResponse.json({ error: 'DNS record not found' }, { status: 404 })
     }
 
-    const decryptedDns = decrypt(existingRecord.dns, userId)
-    const decryptedToken = decrypt(existingRecord.token, userId)
+    const decryptedDns = unseal(existingRecord.dns, vault, "dns")
+    const decryptedToken = unseal(existingRecord.token, vault, "token")
 
     // Call anondns.net API to update the DNS
     const response = await fetch(`https://anondns.net/api/set/${decryptedDns}.anondns.net/${decryptedToken}/a/${value}`)
@@ -40,11 +36,11 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'anondns.net API returned an error' }, { status: 500 })
     }
 
-    const encryptedValue = encrypt(value, userId)
+    const encryptedValue = seal(value, vault, "value")
 
     // Update the local record
     await prisma.dnsRecord.update({
-      where: { id, userId: userId },
+      where: { id, userId: vault.id },
       data: { value: encryptedValue }
     })
 
