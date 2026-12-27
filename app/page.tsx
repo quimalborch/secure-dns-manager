@@ -7,6 +7,8 @@ import { getDictionary } from "@/lib/i18n/server"
 
 const REPOSITORY = "https://github.com/quimalborch/secure-dns-manager"
 
+const ANONDNS = "https://anondns.net/"
+
 const PORTFOLIO = "https://quimalborch.com"
 
 const FOOTER_LINK = "font-medium text-primary underline-offset-4 hover:underline"
@@ -51,7 +53,16 @@ export default async function Home() {
         </section>
       </main>
       <footer className="mx-auto flex max-w-300 flex-wrap justify-between gap-x-8 gap-y-2 px-7 pb-10 text-[0.9375rem] text-muted-foreground sm:px-16">
-        <p>{t.license}</p>
+        <div className="space-y-2">
+          <p>{t.license}</p>
+          <p>
+            {t.credit}{" "}
+            <a href={ANONDNS} target="_blank" rel="noopener noreferrer" className={FOOTER_LINK}>
+              anondns.net
+            </a>
+            .
+          </p>
+        </div>
         <div className="flex flex-wrap gap-x-6 gap-y-2">
           <a href={REPOSITORY} target="_blank" rel="noopener noreferrer" className={FOOTER_LINK}>
             {t.viewCode}

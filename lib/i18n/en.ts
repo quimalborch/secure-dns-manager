@@ -25,6 +25,7 @@ export const en = {
     ],
     lens: "Five sample records shown as encrypted text. A lens reveals the readable name and address underneath. Move it with the arrow keys.",
     license: "Secure DNS Manager is open source under the MIT license.",
+    credit: "This project wouldn't be possible without",
     viewCode: "View the code on GitHub",
     portfolio: "Visit my portfolio",
   },

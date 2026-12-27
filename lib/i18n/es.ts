@@ -27,6 +27,7 @@ export const es: Dictionary = {
     ],
     lens: "Cinco registros de ejemplo mostrados como texto cifrado. Una lente revela el dominio y la dirección que hay debajo. Muévela con las flechas del teclado.",
     license: "Secure DNS Manager es de código abierto, con licencia MIT.",
+    credit: "Este proyecto no sería posible sin",
     viewCode: "Ver el código en GitHub",
     portfolio: "Visitar mi portfolio",
   },
