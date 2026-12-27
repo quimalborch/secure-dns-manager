@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react"
 import { Glass } from "@/components/glass"
+import { useDictionary } from "@/components/i18n-provider"
 
 /** Sample records with stored in the format of lib/vault.ts, truncated by the layout. */
 const ROWS = [
@@ -18,6 +19,7 @@ const REST = { x: 0.25, y: 0.59 }
 const ROW = "grid flex-1 grid-cols-1 items-center gap-x-10 overflow-hidden px-9 sm:grid-cols-2 sm:px-12"
 
 export function CipherLens() {
+  const t = useDictionary()
   const stage = useRef<HTMLDivElement>(null)
   const plain = useRef<HTMLDivElement>(null)
   const lens = useRef<HTMLDivElement>(null)
@@ -100,7 +102,7 @@ export function CipherLens() {
       role="group"
       tabIndex={0}
       onKeyDown={handleKeyDown}
-      aria-label="Five sample records shown as encrypted text. A lens reveals the readable name and address underneath. Move it with the arrow keys."
+      aria-label={t.home.lens}
       className="relative h-100 cursor-none touch-pan-y select-none overflow-hidden rounded-[2.5rem] bg-[#d9eaf4] sm:h-112 sm:rounded-[3.5rem]"
     >
       <div aria-hidden="true" className="absolute inset-0 flex flex-col py-4 text-xl text-[#3f6a80] sm:text-[1.75rem]">

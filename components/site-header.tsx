@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { LanguageSwitcher } from "@/components/language-switcher"
 
 /** A name pointing at an address: two dots, one line. */
 export function SiteHeader({ children }: { children?: React.ReactNode }) {
@@ -10,9 +11,12 @@ export function SiteHeader({ children }: { children?: React.ReactNode }) {
           <circle cx="7" cy="13.5" r="5" fill="currentColor" />
           <circle cx="25" cy="6.5" r="4" fill="none" stroke="currentColor" strokeWidth="2" />
         </svg>
-        <span className="font-display text-xl tracking-[-0.03em] sm:text-2xl">Secure DNS Manager</span>
+        <span className="font-display text-xl tracking-[-0.03em] max-sm:text-lg max-sm:leading-[1.05] sm:text-2xl">Secure DNS Manager</span>
       </Link>
-      {children}
+      <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+        <LanguageSwitcher />
+        {children}
+      </div>
     </header>
   )
 }

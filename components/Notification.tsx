@@ -3,6 +3,7 @@ import { useEffect, useRef } from "react"
 import { motion } from "framer-motion"
 import { Check, TriangleAlert, X } from "lucide-react"
 import { Glass } from "@/components/glass"
+import { useDictionary } from "@/components/i18n-provider"
 
 const DURATION = 10_000
 
@@ -13,6 +14,7 @@ interface NotificationProps {
 }
 
 export const Notification: React.FC<NotificationProps> = ({ message, type, onClose }) => {
+  const t = useDictionary()
   const close = useRef(onClose)
   close.current = onClose
 
@@ -44,7 +46,7 @@ export const Notification: React.FC<NotificationProps> = ({ message, type, onClo
         <button
           type="button"
           onClick={onClose}
-          aria-label="Dismiss"
+          aria-label={t.dismiss}
           className="grid h-10 w-10 shrink-0 place-items-center rounded-full hover:bg-foreground/5"
         >
           <X className="h-4.5 w-4.5" />

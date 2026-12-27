@@ -4,18 +4,20 @@ import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { ArrowRight, Eye, EyeOff, Loader2 } from "lucide-react"
 import { Glass } from "@/components/glass"
+import { useDictionary } from "@/components/i18n-provider"
 
 export function LoginForm() {
+  const t = useDictionary().login
   const [password, setPassword] = useState("")
   const [isVisible, setIsVisible] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
-  const [error, setError] = useState("")
+  const [hasFailed, setHasFailed] = useState(false)
   const router = useRouter()
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setIsLoading(true)
-    setError("")
+    setHasFailed(false)
     try {
       const response = await fetch("/api/login", {
         method: "POST",
@@ -29,7 +31,7 @@ export function LoginForm() {
       throw new Error("Login failed")
     } catch (error) {
       console.error("Login error:", error)
-      setError("Your vault didn't open. Check your connection and try again.")
+      setHasFailed(true)
     }
     setIsLoading(false)
   }
@@ -41,8 +43,8 @@ export function LoginForm() {
           type={isVisible ? "text" : "password"}
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          placeholder="Enter your password"
-          aria-label="Password"
+          placeholder={t.placeholder}
+          aria-label={t.password}
           aria-describedby="password-help"
           autoComplete="current-password"
           required
@@ -51,7 +53,7 @@ export function LoginForm() {
         <button
           type="button"
           onClick={() => setIsVisible(!isVisible)}
-          aria-label={isVisible ? "Hide password" : "Show password"}
+          aria-label={isVisible ? t.hide : t.show}
           className="grid h-11 w-11 shrink-0 place-items-center rounded-full hover:bg-white/50"
         >
           {isVisible ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
@@ -59,17 +61,17 @@ export function LoginForm() {
         <button
           type="submit"
           disabled={isLoading}
-          aria-label="Open vault"
+          aria-label={t.submit}
           className="btn btn-primary h-12 w-12 px-0"
         >
           {isLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : <ArrowRight className="h-5 w-5" />}
         </button>
       </Glass>
       <p role="alert" className="mt-4 text-center font-medium text-destructive empty:hidden">
-        {error}
+        {hasFailed && t.failed}
       </p>
       <p id="password-help" className="mx-auto mt-5 max-w-104 text-balance text-center text-[0.9375rem] leading-relaxed text-foreground/80">
-        First time here? Any password you choose opens a new vault. It can&apos;t be recovered, so keep it safe.
+        {t.help}
       </p>
     </form>
   )

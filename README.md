@@ -60,6 +60,7 @@ $ npm run dev
 - **Authentication System**: One password opens one vault. No email or username.
 - **DNS Management**: Intuitive control panel with full CRUD interface for managing DNS records.
 - **Security**: Records are encrypted on the server with AES-256-GCM. The key is derived from your password with scrypt and is never stored; the database only holds an unrelated identifier.
+- **Languages**: English and Spanish. It follows the browser until you pick one in the header. Add more in `lib/i18n`.
 - **Advanced UI/UX**:
   - Light theme with liquid glass surfaces (`<Glass />`).
   - Live WebGL sky with `<Sky />`.

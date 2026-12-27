@@ -1,30 +1,36 @@
 import type { Metadata, Viewport } from "next"
 import { Instrument_Sans, Newsreader } from "next/font/google"
 import "./globals.css"
+import { I18nProvider } from "@/components/i18n-provider"
 import { Toaster } from "@/components/ui/toaster"
+import { getDictionary, getLocale } from "@/lib/i18n/server"
 
 const sans = Instrument_Sans({ subsets: ["latin"], variable: "--font-instrument" })
 const display = Newsreader({ subsets: ["latin"], axes: ["opsz"], variable: "--font-newsreader", adjustFontFallback: false })
 
-export const metadata: Metadata = {
-  title: "Secure DNS Manager",
-  description: "Create anondns.net names, point them at any IPv4 address and store them encrypted.",
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getDictionary()
+  return { title: "Secure DNS Manager", description: t.metadata.description }
 }
 
 export const viewport: Viewport = {
   themeColor: "#ffffff",
 }
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode
 }) {
+  const locale = await getLocale()
+
   return (
-    <html lang="en" className={`${sans.variable} ${display.variable}`}>
+    <html lang={locale} className={`${sans.variable} ${display.variable}`}>
       <body>
-        {children}
-        <Toaster />
+        <I18nProvider locale={locale}>
+          {children}
+          <Toaster />
+        </I18nProvider>
       </body>
     </html>
   )

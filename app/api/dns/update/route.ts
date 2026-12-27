@@ -1,12 +1,14 @@
 import { NextResponse } from 'next/server'
 import prisma from '../../../../lib/prisma'
+import { getDictionary } from "@/lib/i18n/server"
 import { getVault, seal, unseal } from "@/lib/vault"
 
 export async function POST(req: Request) {
   const vault = await getVault()
+  const { errors } = await getDictionary()
 
   if (!vault) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    return NextResponse.json({ error: errors.unauthorized }, { status: 401 })
   }
 
   const { id, value } = await req.json()
@@ -17,7 +19,7 @@ export async function POST(req: Request) {
     })
 
     if (!existingRecord) {
-      return NextResponse.json({ error: 'DNS record not found' }, { status: 404 })
+      return NextResponse.json({ error: errors.notFound }, { status: 404 })
     }
 
     const decryptedDns = unseal(existingRecord.dns, vault, "dns")
@@ -27,13 +29,13 @@ export async function POST(req: Request) {
     const response = await fetch(`https://anondns.net/api/set/${decryptedDns}.anondns.net/${decryptedToken}/a/${value}`)
     
     if (!response.ok) {
-      return NextResponse.json({ error: 'Failed to update DNS with anondns.net' }, { status: 500 })
+      return NextResponse.json({ error: errors.updateRemote }, { status: 500 })
     }
 
     const anonDnsData = await response.json()
 
     if (anonDnsData.code !== 0) {
-      return NextResponse.json({ error: 'anondns.net API returned an error' }, { status: 500 })
+      return NextResponse.json({ error: errors.remote }, { status: 500 })
     }
 
     const encryptedValue = seal(value, vault, "value")
@@ -47,7 +49,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ success: true })
   } catch (error) {
     console.error('Failed to update DNS record:', error)
-    return NextResponse.json({ error: 'Failed to update DNS record' }, { status: 500 })
+    return NextResponse.json({ error: errors.update }, { status: 500 })
   }
 }
 

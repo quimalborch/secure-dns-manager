@@ -1,12 +1,14 @@
 import { NextResponse } from 'next/server'
 import prisma from '../../../lib/prisma'
+import { getDictionary } from "@/lib/i18n/server"
 import { getVault, unseal } from "@/lib/vault"
 
 export async function GET(req: Request) {
   const vault = await getVault()
+  const { errors } = await getDictionary()
 
   if (!vault) {
-    return NextResponse.json({ error: 'Unauthorized', redirect: '/' }, { status: 401 })
+    return NextResponse.json({ error: errors.unauthorized, redirect: '/' }, { status: 401 })
   }
 
   try {
@@ -36,7 +38,7 @@ export async function GET(req: Request) {
     return NextResponse.json(decryptedRecords)
   } catch (error) {
     console.error('Failed to fetch DNS records:', error)
-    return NextResponse.json({ error: 'Failed to fetch DNS records' }, { status: 500 })
+    return NextResponse.json({ error: errors.load }, { status: 500 })
   }
 }
 
