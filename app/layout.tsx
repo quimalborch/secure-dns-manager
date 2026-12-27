@@ -44,11 +44,12 @@ export default async function RootLayout({
   children: React.ReactNode
 }) {
   const locale = await getLocale()
+  const dictionary = await getDictionary()
 
   return (
     <html lang={locale} className={`${sans.variable} ${display.variable}`}>
       <body>
-        <I18nProvider locale={locale}>
+        <I18nProvider locale={locale} dictionary={dictionary}>
           {children}
           <Toaster />
         </I18nProvider>

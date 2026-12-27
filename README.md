@@ -33,7 +33,7 @@ It's the same app either way, and anyone is free to host their own.
 - **Encrypted records.** Names, addresses and tokens are encrypted with AES-256-GCM before they reach the database.
 - **Everything in one place.** Create names, change where they point and remove them from your vault.
 - **Closes on its own.** Sessions end 15 minutes after you open them.
-- **English and Spanish.** It follows your browser until you pick a language.
+- **24 languages.** Catalan, Spanish, English, Basque, Galician, French, German, Japanese and more. It follows your browser until you pick a language.
 
 ## Take a look
 
@@ -166,7 +166,7 @@ npm run typecheck  # check types
 
 Built with [Next.js](https://nextjs.org/), [React](https://react.dev/), [Tailwind CSS](https://tailwindcss.com/), [Radix UI](https://www.radix-ui.com/) and [Prisma](https://www.prisma.io/).
 
-**Adding a language:** list it in `lib/i18n/config.ts`, copy `lib/i18n/en.ts`, translate it and register it in `lib/i18n/dictionaries.ts`.
+**Adding a language:** list it in `lib/i18n/config.ts`, copy `lib/i18n/en.ts`, translate it, register it in `lib/i18n/dictionaries.ts` and draw its flag in `components/flag.tsx`.
 
 Found a bug or have an idea? [Open an issue](https://github.com/quimalborch/secure-dns-manager/issues) or send a pull request.
 

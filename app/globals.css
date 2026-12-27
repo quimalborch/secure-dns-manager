@@ -101,6 +101,7 @@
   letter-spacing: -0.05em;
   line-height: 0.98;
   text-wrap: balance;
+  overflow-wrap: break-word;
 }
 
 @utility glass {
@@ -225,6 +226,16 @@
     outline: 2px solid hsl(var(--ring));
     outline-offset: 3px;
   }
+}
+
+/* The tight display spacing is made for Latin letters; these scripts collide. */
+:is(:lang(zh), :lang(ja), :lang(ko)) .display {
+  letter-spacing: 0;
+  line-height: 1.15;
+}
+
+:lang(ko) {
+  word-break: keep-all;
 }
 
 @keyframes countdown {

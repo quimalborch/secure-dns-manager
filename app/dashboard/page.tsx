@@ -11,6 +11,7 @@ import { Notification } from "@/components/Notification"
 import { SiteHeader } from "@/components/site-header"
 import { Sky } from "@/components/sky"
 import { useRecentChanges } from "@/hooks/use-recent-changes"
+import { fill } from "@/lib/i18n/fill"
 
 interface DnsRecord {
   id: string
@@ -127,7 +128,7 @@ export default function Dashboard() {
           setNewValue("")
           await fetchRecords(setRecords, setIsLoading, errors.load)
           setNotification({
-            message: t.added(`${newDns}.anondns.net`),
+            message: fill(t.added, `${newDns}.anondns.net`),
             type: "success",
           })
         } else {
@@ -244,7 +245,7 @@ export default function Dashboard() {
         <Sky cover={1.1} />
         <SiteHeader>
           <Glass className="rounded-full" bezel={14} strength={24}>
-            <button type="button" onClick={handleLogout} className="btn">
+            <button type="button" onClick={handleLogout} className="btn max-sm:px-4">
               {t.logout}
             </button>
           </Glass>
@@ -352,7 +353,7 @@ export default function Dashboard() {
                       <button
                         type="button"
                         onClick={() => openDialog("edit", record)}
-                        aria-label={t.editLabel(record.dns === UNREADABLE ? t.thisRecord : record.dns)}
+                        aria-label={fill(t.editLabel, record.dns === UNREADABLE ? t.thisRecord : record.dns)}
                         className="btn btn-quiet px-4"
                       >
                         {t.edit}
@@ -360,7 +361,7 @@ export default function Dashboard() {
                       <button
                         type="button"
                         onClick={() => openDialog("delete", record)}
-                        aria-label={t.deleteLabel(record.dns === UNREADABLE ? t.thisRecord : record.dns)}
+                        aria-label={fill(t.deleteLabel, record.dns === UNREADABLE ? t.thisRecord : record.dns)}
                         className="btn px-4 text-destructive hover:bg-destructive/10 max-md:-mr-4 md:-mr-4"
                       >
                         {t.delete}
@@ -389,8 +390,8 @@ export default function Dashboard() {
               </DialogTitle>
               <DialogDescription className="mt-4 text-pretty wrap-break-word text-base leading-relaxed">
                 {dialog.action === "edit"
-                  ? t.editBody(dialogName)
-                  : t.deleteBody(dialogName)}
+                  ? fill(t.editBody, dialogName)
+                  : fill(t.deleteBody, dialogName)}
               </DialogDescription>
               {dialog.action === "edit" && (
                 <label className="mt-6 block font-medium">
@@ -406,7 +407,7 @@ export default function Dashboard() {
                   />
                 </label>
               )}
-              <div className="mt-7 flex justify-end gap-3">
+              <div className="mt-7 flex flex-wrap justify-end gap-3">
                 <button type="button" onClick={() => setIsDialogOpen(false)} className="btn btn-quiet">
                   {t.cancel}
                 </button>
